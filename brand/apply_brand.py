@@ -133,11 +133,28 @@ void _runApp(
     # The windows that show the remote screen keep their own layout.
     sub(dart, "      supportedLocales: supportedLocales,\n      navigatorObservers",
         "      supportedLocales: supportedLocales,\n"
-        "      locale: desktopType == DesktopType.cm || desktopType == DesktopType.main\n"
+        "      // null: the installer, which opens before a window type is set.\n"
+        "      locale: desktopType == null ||\n              desktopType == DesktopType.cm ||\n"
+        "              desktopType == DesktopType.main\n"
         "          ? _brandLocale()\n          : null,\n      navigatorObservers")
     sub(dart, "          supportedLocales: supportedLocales,\n          navigatorObservers",
         "          supportedLocales: supportedLocales,\n"
         "          locale: _brandLocale(),\n          navigatorObservers")
+
+    # In a right-to-left window "474 670 734" is drawn as "734 670 474", because plain
+    # spaces split it into separate numbers. A no-break space keeps it one number
+    # (Unicode bidi rule W4). Every reader of the ID therefore strips all whitespace.
+    sub("flutter/lib/common/formatter/id_formatter.dart",
+        'newID += " ${id2.substring(i, i + 3)}";',
+        "newID += '\\u00A0${id2.substring(i, i + 3)}';")
+    sub("flutter/lib/common.dart", "id = id.replaceAll(' ', '');", "id = trimID(id);")
+    sub("flutter/lib/desktop/pages/desktop_home_page.dart",
+        "ClipboardData(text: model.serverId.text)",
+        "ClipboardData(\n                                text: model.serverId.text\n"
+        "                                    .replaceAll('\\u00A0', ' '))")
+    for page in ("desktop", "mobile"):
+        sub(f"flutter/lib/{page}/pages/connection_page.dart",
+            'textEditingValue.text.replaceAll(" ", "");', "trimID(textEditingValue.text);")
 
     # No "install me" card on the main screen. Installing stays available through
     # the copy of the EXE whose name ends with install.exe.
