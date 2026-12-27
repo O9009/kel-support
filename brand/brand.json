@@ -5,6 +5,6 @@
   "website": "https://kel1.com",
   "server_host": "",
   "server_key": "",
-  "access_mode": "click",
+  "access_mode": "both",
   "numeric_password": true
 }

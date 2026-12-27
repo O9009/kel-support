@@ -114,6 +114,29 @@ def main():
         "final hide = await bind.cmGetConfig(name: \"hide_cm\") == 'true';",
         "const hide = false;")
 
+    # Hebrew reads right to left even when Windows itself is in another language.
+    dart = "flutter/lib/main.dart"
+    sub(dart, "void _runApp(\n", """/// Hebrew when the app shows Hebrew texts; null keeps the Windows language.
+Locale? _brandLocale() {
+  final lang = bind.mainGetLocalOption(key: kCommConfKeyLang);
+  final system = localeName.toLowerCase();
+  final followsSystem = lang.isEmpty || lang == 'default';
+  final hebrew = lang == 'he' ||
+      (followsSystem && (system.startsWith('he') || system.startsWith('iw')));
+  return hebrew ? const Locale('he') : null;
+}
+
+void _runApp(
+""")
+    # The windows that show the remote screen keep their own layout.
+    sub(dart, "      supportedLocales: supportedLocales,\n      navigatorObservers",
+        "      supportedLocales: supportedLocales,\n"
+        "      locale: desktopType == DesktopType.cm || desktopType == DesktopType.main\n"
+        "          ? _brandLocale()\n          : null,\n      navigatorObservers")
+    sub(dart, "          supportedLocales: supportedLocales,\n          navigatorObservers",
+        "          supportedLocales: supportedLocales,\n"
+        "          locale: _brandLocale(),\n          navigatorObservers")
+
     # Icons
     logo = Image.open(HERE / "logo.png").convert("RGBA")
     side = max(logo.size)
