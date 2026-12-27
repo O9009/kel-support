@@ -139,6 +139,31 @@ void _runApp(
         "          supportedLocales: supportedLocales,\n"
         "          locale: _brandLocale(),\n          navigatorObservers")
 
+    # No "install me" card on the main screen. Installing stays available through
+    # the copy of the EXE whose name ends with install.exe.
+    if not b.get("show_install_card", False):
+        sub("flutter/lib/desktop/pages/desktop_home_page.dart",
+            """      if (!bind.mainIsInstalled()) {
+        return buildInstallCard(
+            "", bind.isOutgoingOnly() ? "" : "install_tip", "Install",
+            () async {
+          await rustDeskWinManager.closeAllSubWindows();
+          bind.mainGotoInstall();
+        });
+      } else if (bind.mainIsInstalledLowerVersion()) {""",
+            """      if (bind.mainIsInstalled() && bind.mainIsInstalledLowerVersion()) {""")
+
+    # The credit line leaves the main screen; the About page above keeps the
+    # copyright, the license and the link to the source, as the AGPL requires.
+    if not b.get("show_credit_on_main", False):
+        sub("flutter/lib/desktop/pages/desktop_home_page.dart",
+            """      if (bind.isCustomClient())
+        Align(
+          alignment: Alignment.center,
+          child: loadPowered(context),
+        ),
+""", "")
+
     # Icons
     logo = Image.open(HERE / "logo.png").convert("RGBA")
     side = max(logo.size)

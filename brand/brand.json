@@ -6,5 +6,7 @@
   "server_host": "",
   "server_key": "",
   "access_mode": "both",
-  "numeric_password": true
+  "numeric_password": true,
+  "show_install_card": false,
+  "show_credit_on_main": false
 }
