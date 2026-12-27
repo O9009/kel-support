@@ -64,6 +64,8 @@ def main():
     def sub(rel, old, new, count=1):
         path = root / rel
         text = path.read_bytes().decode("utf-8")
+        if "\r\n" in text:  # Git on Windows checks files out with CRLF
+            old, new = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
         found = text.count(old)
         if found != count:
             sys.exit(f"{rel}: expected {count} x {old!r}, found {found}")
