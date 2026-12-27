@@ -192,6 +192,8 @@ jobs:
           popd
           mkdir -p out
           mv ./target/release/rustdesk-portable-packer.exe "./out/$APP_NAME-$VERSION.exe"
+          # Same file: a name that ends with install.exe opens the installer directly.
+          cp "./out/$APP_NAME-$VERSION.exe" "./out/$APP_NAME-$VERSION-install.exe"
           sha256sum out/*.exe
 
       - name: Upload EXE
