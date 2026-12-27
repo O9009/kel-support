@@ -1,0 +1,10 @@
+{
+  "app_name": "KelSupport",
+  "description": "Kel Support - Remote Support",
+  "company": "kel1.com",
+  "website": "https://kel1.com",
+  "server_host": "",
+  "server_key": "",
+  "access_mode": "click",
+  "numeric_password": true
+}
